@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Message</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: #000;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        #bgVideo {
+            position: fixed;
+            top: 0;
+            left: 0;
+            min-width: 100%;
+            min-height: 100%;
+            width: auto;
+            height: auto;
+            z-index: -2;
+            object-fit: cover;
+        }
+
+        .video-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.4);
+            z-index: -1;
+        }
+
+        /* Home Page */
+        .home-page {
+            text-align: center;
+            padding: 20px;
+            max-width: 90%;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .home-page h1 {
+            color: white;
+            font-size: clamp(1.5rem, 5vw, 3rem);
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.7);
+            line-height: 1.5;
+            padding: 0 10px;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 30px;
+            padding: 0 20px;
+        }
+
+        .btn {
+            padding: 15px 40px;
+            font-size: clamp(1rem, 3vw, 1.2rem);
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            min-width: 120px;
+        }
+
+        .btn-yes {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .btn-yes:hover,
+        .btn-yes:active {
+            background: #ee5a5a;
+            transform: scale(1.1);
+        }
+
+        .btn-no {
+            background: white;
+            color: #667eea;
+            position: relative;
+        }
+
+        /* Reasons Page */
+        .reasons-page {
+            display: none;
+            padding: 20px;
+            max-width: 900px;
+            width: 100%;
+            animation: fadeIn 1s ease-in;
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reasons-page h1 {
+            color: white;
+            text-align: center;
+            font-size: clamp(1.8rem, 5vw, 3.5rem);
+            margin-bottom: 30px;
+            text-shadow: 2px 2px 8px rgba(0,0,0,0.7);
+            padding: 0 10px;
+        }
+
+        .reason-card {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+            animation: slideIn 0.6s ease-out;
+            animation-fill-mode: both;
+        }
+
+        @keyframes slideIn {
+            from { 
+                opacity: 0; 
+                transform: translateX(-30px);
+            }
+            to { 
+                opacity: 1; 
+                transform: translateX(0);
+            }
+        }
+
+        .reason-card:nth-child(2) { animation-delay: 0.2s; }
+        .reason-card:nth-child(3) { animation-delay: 0.4s; }
+        .reason-card:nth-child(4) { animation-delay: 0.6s; }
+        .reason-card:nth-child(5) { animation-delay: 0.8s; }
+        .reason-card:nth-child(6) { animation-delay: 1s; }
+
+        .reason-card h2 {
+            color: #667eea;
+            margin-bottom: 12px;
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+        }
+
+        .reason-card p {
+            color: #333;
+            line-height: 1.7;
+            font-size: clamp(0.95rem, 2.5vw, 1.1rem);
+            margin-bottom: 15px;
+        }
+
+        .photo-container {
+            margin-top: 15px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .photo-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: cover;
+        }
+
+        .hearts {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .heart {
+            position: absolute;
+            font-size: 20px;
+            animation: float 4s ease-in infinite;
+            opacity: 0;
+        }
+
+        .blue-heart {
+            color: #4dabf7;
+            font-size: clamp(20px, 4vw, 25px);
+            animation: floatUp 6s ease-in forwards;
+        }
+
+        @keyframes float {
+            0% {
+                opacity: 0;
+                transform: translateY(0) scale(0);
+            }
+            50% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100vh) scale(1);
+            }
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 0;
+                transform: translateY(0) scale(0) rotate(0deg);
+            }
+            10% {
+                opacity: 1;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100vh) scale(1.5) rotate(360deg);
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        /* Mobile Specific */
+        @media (max-width: 768px) {
+            body {
+                overflow-y: auto;
+            }
+
+            .home-page {
+                padding: 30px 15px;
+            }
+
+            .home-page h1 {
+                font-size: 1.5rem;
+                margin-bottom: 25px;
+            }
+
+            .button-container {
+                flex-direction: column;
+                gap: 15px;
+                margin-top: 25px;
+            }
+
+            .btn {
+                width: 180px;
+                padding: 12px 30px;
+                font-size: 1rem;
+            }
+
+            .reasons-page {
+                padding: 15px;
+                padding-bottom: 50px;
+            }
+
+            .reasons-page h1 {
+                font-size: 1.8rem;
+                margin-bottom: 20px;
+            }
+
+            .reason-card {
+                padding: 18px;
+                margin-bottom: 18px;
+                border-radius: 12px;
+            }
+
+            .reason-card h2 {
+                font-size: 1.3rem;
+                margin-bottom: 10px;
+            }
+
+            .reason-card p {
+                font-size: 0.95rem;
+                line-height: 1.6;
+            }
+
+            .photo-container {
+                margin-top: 12px;
+            }
+
+            #bgVideo {
+                object-position: center;
+            }
+
+            .video-overlay {
+                background: rgba(0, 0, 0, 0.5);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .home-page h1 {
+                font-size: 1.3rem;
+            }
+
+            .btn {
+                width: 160px;
+                padding: 10px 25px;
+            }
+
+            .reasons-page h1 {
+                font-size: 1.6rem;
+            }
+
+            .reason-card {
+                padding: 15px;
+            }
+
+            .reason-card h2 {
+                font-size: 1.2rem;
+            }
+
+            .reason-card p {
+                font-size: 0.9rem;
+            }
+        }
+
+        /* Touch device optimization */
+        @media (hover: none) and (pointer: coarse) {
+            .btn {
+                -webkit-tap-highlight-color: transparent;
+            }
+
+            .btn:active {
+                transform: scale(0.95);
+            }
+        }
+    </style>
+</head>
+<body>
+  
+    <video autoplay muted loop playsinline id="bgVideo">
+        <source src="haha.mp4" type="video/mp4">
+    </video>
+    <div class="video-overlay"></div>
+
+    <div class="hearts" id="hearts"></div>
+
+    <!-- Home Page -->
+    <div class="home-page" id="homePage">
+        <h1>I like you but do you want to know why I love you?</h1>
+        <div class="button-container">
+            <button class="btn btn-yes" id="yesBtn">Yes! 💕</button>
+            <button class="btn btn-no" id="noBtn">No</button>
+        </div>
+    </div>
+
+    
+    <div class="reasons-page" id="reasonsPage">
+        <h1>Why I Love You ❤️</h1>
+        
+       
+        <div class="reason-card">
+            <h2>💫 Your Beautiful Smile</h2>
+            <p>Every time you smile, my whole world lights up. Your smile has this magical way of making everything better, no matter how tough the day has been. It's the first thing I fell in love with and it still makes my heart skip a beat.</p>
+            <div class="photo-container">
+                <img src="image/haha.png" alt="Your Beautiful Smile">
+            </div>
+        </div>
+
+      
+        <div class="reason-card">
+            <h2>🌟 Your Kindness</h2>
+            <p>You have the biggest heart of anyone I know. The way you care for others, the compassion you show, and how you always think of those around you - it's truly inspiring. Your kindness makes me want to be a better person every day.</p>
+            <div class="photo-container">
+                <img src="image/4.jfif" alt="Memories Together">
+            </div>
+        </div>
+
+   
+        <div class="reason-card">
+            <h2>💝 How You Make Me Feel</h2>
+            <p>When I'm talking with you, I feel like I'm home. You make me feel understood, appreciated, and loved in ways I never knew possible. With you, I can be completely myself, and that's the greatest gift anyone has ever given me.</p>
+            <div class="photo-container">
+                <img src="image/2.jfif" alt="Our Special Moments">
+            </div>
+        </div>
+
+        <div class="reason-card">
+            <h2>✨ Your Laugh</h2>
+            <p>Your laugh is my favorite sound in the entire world. It's contagious, genuine, and absolutely beautiful. I would do anything just to hear it, and making you laugh is one of my greatest joys in life.</p>
+            <div class="photo-container">
+                <img src="image/1.jfif" alt="Happy Moments">
+            </div>
+        </div>
+
+        <div class="reason-card">
+            <h2>🌹 Everything About You</h2>
+            <p>From the way you think, to your dreams and ambitions, to the little quirks that make you unique - I love every single part of you. You're not just someone I love, you're my best friend, my confidant, and the person I want to share my life with.</p>
+            <div class="photo-container">
+                <img src="image/amaze.jfif" alt="You Being Amazing">
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const homePage = document.getElementById('homePage');
+        const reasonsPage = document.getElementById('reasonsPage');
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const heartsContainer = document.getElementById('hearts');
+
+        // Detect if mobile
+        const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+
+        // Create blue hearts on page load (fewer on mobile)
+        window.addEventListener('load', () => {
+            createBlueHearts();
+        });
+
+        function createBlueHearts() {
+            const heartCount = isMobile ? 12 : 20;
+            for (let i = 0; i < heartCount; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.classList.add('heart', 'blue-heart');
+                    heart.textContent = '💙';
+                    heart.style.left = Math.random() * 100 + '%';
+                    heart.style.bottom = '-50px';
+                    heart.style.animationDelay = (Math.random() * 2) + 's';
+                    heartsContainer.appendChild(heart);
+
+                    setTimeout(() => {
+                        heart.remove();
+                    }, 6000);
+                }, i * 200);
+            }
+        }
+
+        // Yes button - go to reasons page
+        yesBtn.addEventListener('click', () => {
+            homePage.style.display = 'none';
+            reasonsPage.style.display = 'block';
+            createHearts();
+            window.scrollTo(0, 0);
+        });
+
+        // No button - avoid cursor (desktop)
+        noBtn.addEventListener('mouseover', () => {
+            if (!isMobile) {
+                moveNoButton();
+            }
+        });
+
+        // No button - avoid touch (mobile)
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            moveNoButton();
+        });
+
+        function moveNoButton() {
+            const maxX = window.innerWidth - 180;
+            const maxY = window.innerHeight - 60;
+            const x = Math.random() * maxX;
+            const y = Math.random() * maxY;
+            
+            noBtn.style.position = 'fixed';
+            noBtn.style.left = Math.max(20, Math.min(x, maxX)) + 'px';
+            noBtn.style.top = Math.max(20, Math.min(y, maxY)) + 'px';
+            noBtn.style.zIndex = '1000';
+        }
+
+        // Create floating hearts (fewer on mobile)
+        function createHearts() {
+            const interval = isMobile ? 500 : 300;
+            setInterval(() => {
+                const heart = document.createElement('div');
+                heart.classList.add('heart');
+                heart.textContent = '❤️';
+                heart.style.left = Math.random() * 100 + '%';
+                heart.style.animationDuration = (Math.random() * 2 + 3) + 's';
+                heart.style.fontSize = (Math.random() * 15 + 12) + 'px';
+                heartsContainer.appendChild(heart);
+
+                setTimeout(() => {
+                    heart.remove();
+                }, 5000);
+            }, interval);
+        }
+    </script>
+</body>
+</html>
